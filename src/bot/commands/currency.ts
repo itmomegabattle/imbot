@@ -1,28 +1,41 @@
-import { Bot } from "grammy";
+import { Bot, InlineKeyboard } from "grammy";
 import { SigmaContext } from "../context";
-import { requireAccess } from "../middleware/accessControl";
-import { AccessLevel } from "../../api/types";
 import { backend } from "../../services/backend";
+import { appButton, nav, show } from "../utils/menu";
+import { escapeHtml } from "../utils/format";
+import { uuid } from "../../services/participant";
 
 export function registerCurrencyCommands(bot: Bot<SigmaContext>) {
-  bot.command("balance", requireAccess(AccessLevel.USER), async (ctx) => {
-    const dashboard = await backend.dashboard(ctx.from!.id);
-    const lines = dashboard.currencies.map((item) => `${item.name}: <b>${item.amount}</b>`).join("\n") || "Баланс пока пуст";
-    await ctx.reply(`💙 <b>Баланс</b>\n${lines}\n\nОбщий баланс факультета: <b>${dashboard.facultyBalance ?? 0}</b>`, { parse_mode: "HTML" });
+  async function balance(ctx: SigmaContext) {
+    const d = await backend.dashboard(ctx.from!.id);
+    const lines = d.currencies.map((c) => escapeHtml(c.name) + " · " + c.amount).join("\n");
+    await show(
+      ctx,
+      `<b>Баланс</b>\n${lines || "Пока нет начислений"}\n\nУ мегафакультета · ${d.facultyBalance ?? 0}`,
+      nav(appButton(new InlineKeyboard(), "История и перевод", "wallet")),
+    );
+  }
+  bot.command("balance", balance);
+  bot.callbackQuery("balance", balance);
+  bot.command("transfer", async (ctx) => {
+    const parts = ctx.match.trim().split(/\s+/);
+    const amount = Number(parts.pop()),
+      nickname = parts.join(" ").replace(/^@/, "");
+    if (!nickname || !Number.isSafeInteger(amount) || amount < 10)
+      return show(ctx, "Укажи ник и целую сумму от 10. Например, /transfer alex 20", nav());
+    const p = await backend.publicProfile(nickname);
+    if (p.id === ctx.account!.profile.id) return show(ctx, "Выбери другого получателя.", nav());
+    await show(
+      ctx,
+      `Перевести ${amount} Балюты участнику <b>${escapeHtml(p.nickname)}</b>?`,
+      new InlineKeyboard().text("Подтвердить", `pay:${uuid(p.id)}:${amount}`).text("Отмена", "home"),
+    );
   });
-
-  bot.command("transfer", requireAccess(AccessLevel.USER), async (ctx) => {
-    const parts = ctx.match.toString().trim().split(/\s+/);
-    const rawAmount = parts.pop();
-    const nickname = parts.join(" ");
-    const amount = Number(rawAmount);
-    if (!nickname || !Number.isInteger(amount) || amount < 10) return void (await ctx.reply("Использование: /transfer <никнейм> <сумма>\nМинимум — 10, только целые числа."));
-    try {
-      const recipient = await backend.publicProfile(nickname.replace(/^@/, ""));
-      const result = await backend.transfer(ctx.from!.id, recipient.id, amount, `telegram-update:${ctx.update.update_id}:transfer`);
-      await ctx.reply(`Переведено ${result.amount ?? amount} валюты пользователю ${recipient.nickname}.`);
-    } catch (error: any) {
-      await ctx.reply(`Перевод не выполнен: ${error.response?.data?.error ?? "проверь никнейм и баланс"}`);
-    }
+  bot.callbackQuery(/^pay:([^:]+):(\d+)$/, async (ctx) => {
+    const amount = Number(ctx.match[2]);
+    if (!ctx.callbackQuery.message || !Number.isSafeInteger(amount) || amount < 10) return;
+    const key = `payment:${ctx.from.id}:${ctx.callbackQuery.message.message_id}`;
+    await backend.transfer(ctx.from.id, uuid(ctx.match[1]), amount, key);
+    await show(ctx, "Перевод выполнен.", nav(new InlineKeyboard().text("Баланс", "balance")));
   });
 }

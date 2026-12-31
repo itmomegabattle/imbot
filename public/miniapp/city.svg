@@ -1,0 +1,15 @@
+<svg viewBox="0 0 120 70" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+<defs>
+<pattern id="window" width="4" height="5" patternUnits="userSpaceOnUse"><rect width="1" height="2" fill="#368bff"/></pattern>
+<pattern id="checker" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#fff"/><rect x="3" y="3" width="3" height="3" fill="#fff"/></pattern>
+<path id="skyline" d="M0 56h6V46h3v-3h4v4h7v4h8V41h9v8h3v-3h7v8h10V43h6V32h3v-7h1v7h2v13h4v-9h9v6h11V31h4v-6h2v6h4v8h6V28h2V16h2v12h2v4h6v38H0z"/>
+<path id="star" d="M0 2h2V0h1v2h2v1H3v2H2V3H0z"/>
+</defs>
+<g fill="#489dff"><path d="M120 4h-10v2h-5v2h-5v2h20zM80 17H60v-2h4v-2h5v-2h6v3h5zM77 40H45v-2h6v-2h9v-2h8v2h9z"/></g>
+<g fill="#fff"><use href="#star" x="85" y="6"/><use href="#star" x="63" y="21"/><use href="#star" x="111" y="14"/><use href="#star" x="72" y="41"/><path d="M56 4h1v1h-1zM103 8h1v1h-1zM78 26h1v1h-1zM93 2h1v1h-1z"/></g>
+<use href="#skyline" fill="#0043bc"/><use href="#skyline" fill="url(#window)"/>
+<path fill="#001f67" d="M0 62h43v-7h6v3h6v-8h4v-3h2v3h5v6h20v-6h18v-6h6v9h4v-8h6v25H0z"/>
+<path fill="#000917" d="M0 68h58v-4h6v-4h6v-4h50v14H0z"/>
+<path fill="#fff" d="M0 68h58v1H0zm58-4h6v1h-6zm6-4h6v1h-6zm6-4h50v1H70z"/>
+<path fill="url(#checker)" d="M72 60h48v10H72z"/>
+</svg>

@@ -1,0 +1,32 @@
+[
+  {
+    "name": "КТУ",
+    "short": "Крупный тех-блок про разработку, управление, робототехнику и безопасность.",
+    "telegram": "https://t.me/ktuitmo",
+    "responsibleContact": "https://t.me/v1nogrape"
+  },
+  {
+    "name": "ТИНТ",
+    "short": "Про сильный IT, алгоритмы, данные и прикладные цифровые продукты.",
+    "telegram": "https://t.me/tintaktiv",
+    "responsibleContact": "https://t.me/wxn0zq"
+  },
+  {
+    "name": "НОЖ",
+    "short": "Живые системы, химия, биотех, еда, экология и лабораторная эстетика.",
+    "telegram": "https://t.me/nozharaa",
+    "responsibleContact": "https://t.me/ryb_OO"
+  },
+  {
+    "name": "ФТМФ",
+    "short": "Физика, фотоника, лазеры, свет и инженерия визуального вау.",
+    "telegram": "https://t.me/ftmfvibe",
+    "responsibleContact": "https://t.me/lLynza"
+  },
+  {
+    "name": "ФТМИ",
+    "short": "Менеджмент, бизнес-информатика, инновации, продукты и упаковка проекта.",
+    "telegram": "https://t.me/demates",
+    "responsibleContact": "https://t.me/kozzliakova"
+  }
+]

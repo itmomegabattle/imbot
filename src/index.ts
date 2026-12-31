@@ -32,7 +32,7 @@ async function configureMiniAppMenuButton(bot: ReturnType<typeof createBot>) {
   await bot.api.setChatMenuButton({
     menu_button: {
       type: "web_app",
-      text: "IMB App",
+      text: "Мегабаттл",
       web_app: { url: config.miniAppUrl },
     },
   });

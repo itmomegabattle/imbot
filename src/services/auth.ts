@@ -1,14 +1,13 @@
 import { AccessLevel } from "../api/types";
 import { backend } from "./backend";
+import { manager } from "./participant";
 
-interface TelegramProfile {
+export async function resolveAccount(user: {
   id: number;
+  first_name: string;
   username?: string;
-  first_name?: string;
   last_name?: string;
-}
-
-export async function getAccessLevel(profile: TelegramProfile): Promise<AccessLevel> {
-  const remote = await backend.upsertTelegramUser(profile);
-  return remote.roles.some((role) => ["admin", "site_admin"].includes(role)) ? AccessLevel.MANAGER : AccessLevel.USER;
+}) {
+  const account = await backend.account(user);
+  return { account, accessLevel: manager(account, user.id) ? AccessLevel.MANAGER : AccessLevel.USER };
 }

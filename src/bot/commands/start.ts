@@ -1,99 +1,114 @@
-import { Bot, InlineKeyboard, Keyboard } from "grammy";
+import { Bot, InlineKeyboard } from "grammy";
 import { SigmaContext } from "../context";
 import { AccessLevel } from "../../api/types";
-import { config } from "../../config";
 import { backend } from "../../services/backend";
+import { escapeHtml as esc } from "../utils/format";
+import { appButton, nav, show } from "../utils/menu";
+import faculties from "../../faculties.json";
 
-const HELP_TEXT = `*Меню:*
-/start — начать / главное меню
-/setup Имя | Факультет — заполнить обязательный профиль
-/me — мой профиль, уровень и достижения
-/balance — баланс внутренней валюты
-/transfer ник сумма — перевести валюту (минимум 10)
-/top — таблица лидеров сезона
-/events — мероприятия и регистрация на них
-/team_create, /team_join, /team — командная регистрация
-/freshman — справка для перваков (что такое Мегабатл, контакты, отборы)
-/season — информация о текущем сезоне
-
-Чтобы использовать любой код (перевод валюты, ачивка, отметка на меро) — просто отправьте его мне в чат.
-
-По всем вопросам: обратитесь к организаторам вашего сезона.`;
-
-const ADMIN_HELP_TEXT = `
-
-*Админка:*
-/news текст — рассылка
-/give пользователь xp|currency сумма причина — начисление
-/achievement пользователь код — ачивка
-/reward_code — создать наградной код
-/event_create — выпустить мероприятие
-/season_start — открыть новый сезон
-/set_info — изменить справку
-/stats — статистика
-/add_admin, /remove_admin — управление администраторами`;
-
+async function home(ctx: SigmaContext) {
+  const p = ctx.account!.profile;
+  const ready = p.onboarding_completed;
+  const k = new InlineKeyboard();
+  if (!ready) {
+    appButton(k, "Заполнить профиль", "edit");
+    if (!k.inline_keyboard.some((row) => row.length)) k.text("Заполнить профиль", "setName").row();
+  } else appButton(k, "Открыть Мегабаттл");
+  k.text("Афиша", "events:0")
+    .text("Мои записи", "mine:0")
+    .row()
+    .text("Профиль", "profile")
+    .text("Ввести код", "codes")
+    .row()
+    .text("Как попасть в актив?", "guide")
+    .text("Помощь", "help");
+  if (ctx.accessLevel === AccessLevel.MANAGER) k.row().text("Мегаоргам", "admin");
+  await show(
+    ctx,
+    `<b>ITMO MEGABATTLE</b>\n\nПривет, ${esc(ctx.from!.first_name)}!\n${
+      ready
+        ? "Здесь твои события, команды и награды."
+        : "Начни с афиши или напиши активу своего мегафакультета. На открытые события можно прийти и без профиля."
+    }`,
+    k,
+  );
+}
+async function guide(ctx: SigmaContext) {
+  const k = new InlineKeyboard();
+  faculties.forEach((f, i) => {
+    k.text(f.name, "faculty:" + i);
+    if (i === 2) k.row();
+  });
+  k.row()
+    .url("Не знаю свой факультет", "https://megabattle.site/#/faculties")
+    .row()
+    .text("К афише", "events:0");
+  await show(
+    ctx,
+    "<b>Как всё устроено</b>\n\nОсенью проходит первый раунд, весной — второй. В программе квиз, квест, гейм, спешл ивент и гала-концерт.\n\nХочешь попробовать? Выбери событие и посмотри условия. Чтобы помогать с подготовкой, напиши ответственному. Опыт не нужен.\n\nВыбери мегафакультет, чтобы найти контакты. Выпускники и студенты других вузов тоже могут участвовать.",
+    nav(k),
+  );
+}
+async function help(ctx: SigmaContext) {
+  const k = appButton(new InlineKeyboard(), "Открыть гид", "guide")
+    .text("Как попасть в актив?", "guide")
+    .row();
+  const sections = await backend.info().catch(() => []);
+  for (const s of sections.slice(0, 12)) k.text(s.title, "info:" + s.key).row();
+  k.url("Канал проекта", "https://t.me/itmomegabattle");
+  await show(
+    ctx,
+    "<b>Помощь</b>\n\nБилеты на внешние события приходят от ITMO Events. На площадке открой «Ввести код» и выбери отметку организатора.\n\nДля команды попроси код у капитана или создай свою в карточке события. Если нет ИСУ, оставь поле пустым.",
+    nav(k),
+  );
+}
 export function registerStartCommands(bot: Bot<SigmaContext>) {
   bot.command("start", async (ctx) => {
-    const greeting =
-      ctx.accessLevel === AccessLevel.NOBODY
-        ? "Привет! Не удалось создать профиль, попробуй ещё раз.\n\n"
-        : `Привет, ${ctx.from?.first_name ?? ""}! Рад видеть тебя снова.\n\n`;
-
-    await ctx.reply(greeting + HELP_TEXT + (ctx.accessLevel === AccessLevel.MANAGER ? ADMIN_HELP_TEXT : ""), {
-      parse_mode: "Markdown",
-      reply_markup: mainKeyboard(ctx.accessLevel === AccessLevel.MANAGER),
-    });
-    await ctx.reply("Быстрый доступ:", { reply_markup: appKeyboard(ctx.from!.id) });
-  });
-
-  bot.command("help", async (ctx) => {
-    await ctx.reply(HELP_TEXT + (ctx.accessLevel === AccessLevel.MANAGER ? ADMIN_HELP_TEXT : ""), {
-      parse_mode: "Markdown",
-      reply_markup: mainKeyboard(ctx.accessLevel === AccessLevel.MANAGER),
-    });
-  });
-
-  bot.command("app", async (ctx) => {
-    await ctx.reply("Mini App с профилем, уровнем, балансом и событиями:", { reply_markup: appKeyboard(ctx.from!.id) });
-  });
-
-  bot.command("season", async (ctx) => {
-    const season = (await backend.dashboard(ctx.from!.id)).season;
-    if (!season) {
-      await ctx.reply("Активный сезон не найден.");
-      return;
-    }
-    await ctx.reply(
-      `*${season.title}*\nТекущий сезон ITMO Megabattle`,
-      { parse_mode: "Markdown" },
+    const invite = /^team_([a-zA-Z0-9_-]{4,30})$/.exec(ctx.match);
+    if (!invite) return home(ctx);
+    const k = appButton(new InlineKeyboard(), "Перейти к приглашению", "join:" + invite[1]);
+    if (ctx.account!.profile.onboarding_completed) k.text("Вступить", "join:" + invite[1]);
+    await show(
+      ctx,
+      `<b>Приглашение в команду</b>\nКод <code>${esc(invite[1])}</code>\nСохрани его до заполнения профиля.`,
+      nav(k),
     );
   });
-}
-
-function mainKeyboard(isManager: boolean) {
-  const keyboard = new Keyboard()
-    .text("/me")
-    .text("/balance")
-    .text("/events")
-    .row()
-    .text("/top")
-    .text("/freshman")
-    .text("/app");
-  if (isManager) {
-    keyboard.row().text("/stats").text("/news").text("/achievements");
-  }
-  return keyboard.resized();
-}
-
-function appKeyboard(_tgId: number) {
-  const baseUrl = config.miniAppUrl || `http://127.0.0.1:${config.miniAppPort}`;
-  const url = baseUrl;
-  const keyboard = new InlineKeyboard();
-  if (url.startsWith("https://")) {
-    keyboard.webApp("Открыть Mini App", url);
-  } else {
-    keyboard.url("Открыть локальный Mini App", url);
-  }
-  return keyboard;
+  bot.callbackQuery("home", home);
+  bot.command("help", help);
+  bot.callbackQuery("help", help);
+  bot.callbackQuery("guide", guide);
+  bot.command("freshman", guide);
+  bot.callbackQuery(/^faculty:([0-4])$/, async (ctx) => {
+    const f = faculties[Number(ctx.match[1])];
+    await show(
+      ctx,
+      `<b>${f.name}</b>\n${esc(f.short)}\n\nНапиши ответственному, например «Привет! Хочу впервые поучаствовать. С чего начать?»`,
+      nav(
+        new InlineKeyboard()
+          .url("Написать ответственному", f.responsibleContact)
+          .row()
+          .url("Канал актива", f.telegram)
+          .row()
+          .text("Все факультеты", "guide"),
+      ),
+    );
+  });
+  bot.command("app", home);
+  bot.command("season", async (ctx) => {
+    const d = await backend.dashboard(ctx.from!.id);
+    await show(
+      ctx,
+      `<b>${esc(d.season?.title || "Мегабаттл")}</b>\nОсень · первый раунд\nВесна · второй раунд`,
+      nav(),
+    );
+  });
+  bot.callbackQuery("admin", async (ctx) => {
+    if (ctx.accessLevel !== AccessLevel.MANAGER) return;
+    await show(
+      ctx,
+      "<b>Мегаоргам</b>\n\nСезон и события\n/stats · /season_start · /event_create\n\nНаграды\n/give · /achievement · /achievements · /achievement_save · /reward_code\n\nСвязь\n/news · /set_info\n\nПрава\n/add_admin · /remove_admin\n\nКоманда без параметров покажет формат.",
+      nav(),
+    );
+  });
 }

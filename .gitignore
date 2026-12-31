@@ -7,3 +7,5 @@ dist
 data/*.json
 !data/.gitkeep
 npm-debug.log*
+
+.vercel/

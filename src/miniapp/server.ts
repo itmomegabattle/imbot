@@ -1,3 +1,4 @@
+import { handleMiniApp } from "./handler";
 import http from "http";
 import fs from "fs";
 import path from "path";
@@ -11,6 +12,8 @@ const MIME: Record<string, string> = {
   ".css": "text/css; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".woff2": "font/woff2",
+  ".webp": "image/webp",
   ".svg": "image/svg+xml",
 };
 
@@ -23,7 +26,7 @@ export function startMiniAppServer() {
         return;
       }
       if (url.pathname === "/api/miniapp/session" && req.method === "POST") {
-        proxyMiniAppSession(req, res);
+        void handleMiniApp(req, res);
         return;
       }
       serveStatic(url.pathname, res);
@@ -38,33 +41,10 @@ export function startMiniAppServer() {
   });
 }
 
-function proxyMiniAppSession(req: http.IncomingMessage, res: http.ServerResponse) {
-  let body = "";
-  req.on("data", (chunk) => {
-    body += chunk;
-    if (body.length > 128_000) req.destroy();
-  });
-  req.on("end", async () => {
-    try {
-      const response = await fetch(`${config.apiBaseUrl}/api/v1/participant/mini-app/session`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body,
-      });
-      const payload = await response.text();
-      res.writeHead(response.status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-      res.end(payload);
-    } catch (error) {
-      logger.error("Mini App backend proxy failed", error);
-      sendJson(res, { ok: false, error: "backend_unavailable" }, 503);
-    }
-  });
-}
-
 function serveStatic(requestPath: string, res: http.ServerResponse) {
-  const cleanPath = requestPath === "/" ? "/index.html" : requestPath;
+  const cleanPath = requestPath === "/" ? "/index.html" : requestPath.replace(/^\/miniapp\//, "/");
   const filePath = path.normalize(path.join(PUBLIC_DIR, cleanPath));
-  if (!filePath.startsWith(PUBLIC_DIR)) {
+  if (!filePath.startsWith(PUBLIC_DIR + path.sep)) {
     sendText(res, "Forbidden", 403);
     return;
   }

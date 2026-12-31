@@ -9,6 +9,13 @@ function required(name: string): string {
 }
 
 export const config = {
+  megaorgIds: new Set(
+    (process.env.MEGAORG_IDS || "")
+      .split(",")
+      .map(Number)
+      .filter((x) => Number.isSafeInteger(x) && x > 0),
+  ),
+  botUsername: (process.env.BOT_USERNAME || "").replace(/^@/, ""),
   botToken: required("BOT_TOKEN"),
   apiBaseUrl: (process.env.API_BASE_URL ?? "http://localhost:4000").replace(/\/+$/, ""),
   serviceToken: required("SERVICE_TOKEN"),
