@@ -895,3 +895,106 @@ aside {
   overflow-wrap: anywhere;
   pointer-events: none;
 }
+.identity {
+  gap: 14px;
+}
+.identity > div {
+  min-width: 0;
+}
+.identity h2 {
+  font-size: clamp(16px, 4.7vw, 22px);
+}
+.identity p {
+  font-size: 13px;
+  font-weight: 600;
+}
+.portrait {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  clip-path: var(--step);
+}
+.bio {
+  margin-top: 15px;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.personal {
+  border-top: 1px dashed var(--line);
+  padding-top: 13px;
+  margin-top: 15px;
+  font-size: 15px;
+}
+.personal small {
+  display: block;
+  margin-top: 4px;
+}
+.profile-actions,
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.profile-actions button {
+  padding: 10px 4px;
+  font-size: 14px;
+  gap: 6px;
+}
+.metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 11px 0;
+}
+.metrics button {
+  background: var(--paper);
+  clip-path: var(--corner);
+  padding: 14px 0;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.metrics b {
+  display: block;
+  color: var(--blue);
+  font:
+    22px Druk,
+    sans-serif;
+}
+.metrics small {
+  font-size: clamp(11px, 3vw, 13px);
+}
+.me span {
+  color: var(--blue);
+  font-weight: 800;
+}
+textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 450;
+  line-height: 1.35;
+  color: var(--ink);
+  background: var(--bg);
+  padding: 13px;
+  border: 1px solid var(--line);
+  resize: vertical;
+  margin-top: 6px;
+}
+button.demo {
+  color: #fff;
+  background: #075dee;
+  padding: 10px 8px;
+  border: 0;
+  font-weight: bold;
+  clip-path: var(--corner);
+}
+@media (max-width: 355px) {
+  header .row {
+    gap: 4px;
+  }
+  .profile-actions .icon {
+    display: none;
+  }
+  button.demo {
+    padding: 10px 5px;
+    margin: 0;
+  }
+}

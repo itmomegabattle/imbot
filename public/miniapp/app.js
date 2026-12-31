@@ -113,13 +113,24 @@ let page = "",
   theme = "dark",
   busy = false,
   timer,
+  ranking = [],
   selectedPerson,
   payment,
   focusTeam,
   refreshNeeded = false;
-const demo = location.protocol === "file:" && typeof window.previewAPI === "function";
+const offline = location.protocol === "file:" && typeof window.createDemo === "function";
+let demo = offline || dataRoute === "demo";
+let persona = "active",
+  preview;
+const demoButton = () => button("Демо-профиль", "tryDemo", "secondary", "people");
 async function request(action = "home", payload = {}) {
-  if (demo) return window.previewAPI(action, payload);
+  if (demo) {
+    if (!preview) {
+      if (!window.createDemo) await import("/miniapp/demo.js");
+      preview = window.createDemo(persona);
+    }
+    return preview(action, payload);
+  }
   if (!tg?.initData) throw Error("Открой Мегабаттл из меню бота в Telegram.");
   const res = await fetch("/api/miniapp/session", {
     method: "POST",
@@ -157,7 +168,7 @@ function chrome() {
   const logo = `<button data-do="home" class="brand" aria-label="ITMO Megabattle"><span>ITMO</span><span>MEGA</span><span>BATTLE</span></button>`;
   $("header").innerHTML =
     `<div class="row">${stack.length ? `<button class="round" data-do="back" aria-label="Назад">${icon("back")}</button>` : ""}${logo}</div>
-    <div class="row">${demo ? '<span class="demo">Демо</span>' : ""}<button class="round" data-do="theme" aria-label="Сменить тему">${icon(dark ? "sun" : "moon")}</button><button class="avatar" data-do="profile" aria-label="Мой профиль">${esc((data.user.nickname || "М")[0].toUpperCase())}</button></div>`;
+    <div class="row">${demo ? '<button class="demo" data-do="sandbox">Демо</button>' : ""}<button class="round" data-do="theme" aria-label="Сменить тему">${icon(dark ? "sun" : "moon")}</button><button class="avatar" data-do="profile" aria-label="Мой профиль">${esc((data.user.nickname || "М")[0].toUpperCase())}</button></div>`;
   const tab = ["mine", "past"].includes(page) || page.startsWith("event:") ? "events" : stack[0] || page;
   $("nav").innerHTML = [
     ["home", "Главная", "home"],
@@ -230,7 +241,8 @@ function home() {
         row("Гид по проекту", "Два раунда и пять событий", "guide", "book") +
         row("Люди", "Мой актив и знакомства", "friends", "people") +
         row("Ещё в ИТМО", "Выезды и другие проекты", "community", "date"),
-    )
+    ) +
+    (demo ? button("Настройки демо", "sandbox", "white") : demoButton())
   );
 }
 function calendar(tab, teams = []) {
@@ -277,7 +289,7 @@ function edit() {
   return (
     title("Твои данные") +
     panel(
-      `<p>ФИО, ник и мегафакультет могут быть видны в публичной визитке. ИСУ нужен для связи с учётной записью ИТМО.</p>` +
+      `<p>${demo ? "Для теста используй вымышленные данные." : "На сайте могут быть видны ФИО, ник, Telegram и мегафакультет. ИСУ не отображается в визитке."}</p>` +
         form(
           "profile",
           input(
@@ -287,6 +299,7 @@ function edit() {
             'required maxlength="120" autocomplete="name"',
           ) +
             input("nickname", "Ник в Мегабаттле", p.nickname, "required minlength=2 maxlength=40") +
+            `<label>О себе · видно в визитке<textarea name="bio" maxlength="600" rows="3" placeholder="Что тебе интересно в активе?">${esc(p.bio)}</textarea></label>` +
             input(
               "isu_number",
               "ИСУ, если есть",
@@ -296,7 +309,9 @@ function edit() {
             `<label>Мегафакультет<select name="faculty"><option value="">Гость или пока не знаю</option>${data.faculties.map((f) => `<option ${f.name === p.faculty ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label><small>Выпускникам и гостям доступны афиша и внешняя регистрация. Для записи внутри бота выбери свой мегафакультет.</small>`,
           "Сохранить",
         ) +
-        link("Найти факультет по программе", "https://megabattle.site/#/faculties", "secondary"),
+        (demo
+          ? ""
+          : link("Найти факультет по программе", "https://megabattle.site/#/faculties", "secondary")),
     )
   );
 }
@@ -319,7 +334,7 @@ function guide(extra = []) {
         .map(([t, s]) => `<details><summary>${esc(t)}</summary><p>${esc(s)}</p></details>`)
         .join(""),
     ) +
-    link("Канал Мегабаттла", "https://t.me/itmomegabattle", "white")
+    (demo ? "" : link("Канал Мегабаттла", "https://t.me/itmomegabattle", "white"))
   );
 }
 function faculties() {
@@ -331,8 +346,10 @@ function faculties() {
       .map((f) =>
         panel(
           `<h2>${esc(f.name)}</h2><p>${esc(f.short)}</p>` +
-            link("Написать ответственному", f.responsibleContact) +
-            link("Канал актива", f.telegram, "secondary"),
+            (demo
+              ? "<small>Контакты доступны в основном профиле.</small>"
+              : link("Написать ответственному", f.responsibleContact) +
+                link("Канал актива", f.telegram, "secondary")),
         ),
       )
       .join("")
@@ -415,23 +432,98 @@ async function eventView(e) {
     team
   );
 }
+function portrait(p) {
+  const key = Array.from(String(p.nickname || "М")).reduce((n, c) => (n * 31 + c.codePointAt(0)) >>> 0, 3);
+  const hats = [
+    "M3 5V3H5V2H11V3H13V5H15V6H3Z",
+    "M2 7V4H3V3H5V2H8V3H10V2H12V4H14V7H12V5H9V6H5V7Z",
+    "M2 6V2H4V3H5V4H11V3H12V2H14V6Z",
+  ];
+  return `<svg class="portrait" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">
+  <path fill="${key % 2 ? "#005fff" : "#19386f"}" d="M0 0H16V16H0Z"/><path fill="#030716" d="M2 16V14H4V13H6V12H4V10H3V5H4V4H12V5H13V10H12V12H10V13H12V14H14V16Z"/>
+  <path fill="white" d="M4 5H12V10H11V11H5V10H4ZM6 13H10V14H9V15H7V14H6Z"/>
+  <path fill="#03112e" d="${key % 3 === 0 ? "M3 7H13V8H12V9H9V8H7V9H4V8H3Z" : "M5 7H6V9H5ZM10 7H11V9H10ZM7 9H9V10H7Z"}"/>
+  <path fill="${key % 2 ? "#90cdff" : "#2685ff"}" d="${hats[key % 3]}"/><path fill="white" d="M6 3H8V4H6Z"/></svg>`;
+}
+function identity(p, privateView = false) {
+  return (
+    `<div class="identity">${portrait(p)}<div><h2>${esc(p.nickname)}</h2><p>${esc(p.faculty || "Гость")}${privateView && data.season?.title ? " · " + esc(data.season.title) : ""}</p></div></div>` +
+    (p.bio ? `<p class="bio">${esc(p.bio)}</p>` : "")
+  );
+}
+function stats() {
+  const metrics = [
+    ["rank", data.rank, "В рейтинге"],
+    ["mine", data.stats?.checkins, "Посещения"],
+    ["friends", data.stats?.friends, "Знакомства"],
+  ];
+  return `<div class="metrics">${metrics.map(([route, value, label]) => `<button data-do="${route}"><b>${esc(value ?? "—")}</b><small>${label}</small></button>`).join("")}</div>`;
+}
+function sandbox() {
+  return (
+    title("Демо-режим") +
+    panel(
+      "<h3>Три профиля</h3><p>Участники и события вымышлены. При смене профиля или закрытии приложения тестовые изменения сбросятся.</p>",
+    ) +
+    list(
+      [
+        ["active", "Капитан", "Команда, награды и лист ожидания"],
+        ["new", "Новичок", "Первая запись с пустым профилем"],
+        ["guest", "Гость", "Без ИСУ и мегафакультета"],
+      ]
+        .map(([key, title, desc]) =>
+          row(title + (key === persona ? " · сейчас" : ""), desc, "persona:" + key, "user"),
+        )
+        .join(""),
+    ) +
+    heading("Проверить коды") +
+    list(
+      [
+        ["QUIZ", "Посещение квиза", "checkin"],
+        ["BONUS", "Награда · 10 Балюты", "reward"],
+        ["COMET", "Вступить без своей команды", "join"],
+        ["MIRA", "Визитка Майи", "tag"],
+        ["NFC42", "Привязать NFC", "claim"],
+      ]
+        .map(([code, desc, target]) => row(code, desc, target + ":" + code, "scan"))
+        .join(""),
+    ) +
+    button("Сбросить демо", "persona:" + persona, "white", "reload") +
+    (offline || !tg?.initData ? "" : button("Выйти из демо", "exitDemo", "primary"))
+  );
+}
 function profile() {
   const p = data.user;
   return (
     title("Профиль") +
     panel(
-      `<div class="between"><h2>${esc(p.nickname)}</h2><span class="tag">${esc(p.faculty || "Гость")}</span></div><p>${esc(p.full_name)}</p><p>${esc(data.season?.title)}${p.verified ? " · ITMO.ID привязан" : ""}</p>` +
-        button("Изменить профиль", "edit", "secondary", "edit"),
+      identity(p, true) +
+        `<div class="personal"><b>${esc(p.full_name || "Заполни ФИО")}</b><small>${p.verified ? "ITMO.ID привязан" : "Вход через Telegram"} · ${p.isu_number ? "ИСУ •••" + esc(String(p.isu_number).slice(-2)) : "Нет ИСУ"}</small></div>` +
+        `<div class="profile-actions">${button("Изменить", "edit", "secondary", "edit")}${button("Визитка", "mycard", "secondary", "user")}</div>`,
     ) +
+    stats() +
+    (demo ? button("Сменить демо-профиль", "sandbox", "secondary", "people") : "") +
     list(
-      row("Мои записи", "Команды и посещения", "mine", "ticket") +
+      row(
+        "Мои записи",
+        upcoming().some((e) => e.status === "unknown")
+          ? "Статус записей недоступен"
+          : "Подтверждено · " +
+              upcoming().filter((e) => e.status === "registered").length +
+              "   /   В ожидании · " +
+              upcoming().filter((e) => e.status === "waitlist").length,
+        "mine",
+        "ticket",
+      ) +
+        row("Достижения", "Награды и прогресс уровня", "progress", "star") +
         row("Знакомства", "Люди и контакты", "friends", "people") +
         row("NFC-метки", "Визитки участников", "tags", "scan") +
         row("Мой актив", "Контакты мегафакультетов", "faculties", "book"),
     ) +
     tiles() +
     button("Гид для новичка", "guide", "white") +
-    button("Обновить данные", "refresh", "white", "reload")
+    button("Обновить данные", "refresh", "white", "reload") +
+    (demo ? (offline || !tg?.initData ? "" : button("Выйти из демо", "exitDemo", "white")) : demoButton())
   );
 }
 function wallet() {
@@ -445,7 +537,7 @@ function wallet() {
     panel(
       form(
         "payment",
-        input("nickname", "Ник получателя") +
+        input("nickname", "Ник получателя", "", demo ? 'required placeholder="Например, Саша"' : "required") +
           input("amount", "Сумма от 10", "", "required type=number min=10 step=1"),
         "Проверить перевод",
       ),
@@ -490,6 +582,7 @@ const codeTitles = {
   tag: "Открыть визитку",
 };
 function codeView(kind, value) {
+  const sample = { checkin: "QUIZ", reward: "BONUS", join: "COMET", tag: "MIRA", claim: "NFC42" }[kind];
   return (
     title(codeTitles[kind]) +
     panel(
@@ -500,18 +593,27 @@ function codeView(kind, value) {
           : "") +
         form(
           kind,
-          input(
-            "code",
-            kind === "claim" || kind === "tag" ? "Код или ссылка с метки" : "Код",
-            value,
-            'required minlength="3" maxlength="250" autocapitalize="off"',
-          ),
+          (demo ? `<p>Демо-код · ${sample}</p>` : "") +
+            input(
+              "code",
+              kind === "claim" || kind === "tag" ? "Код или ссылка с метки" : "Код",
+              value,
+              'required minlength="3" maxlength="250" autocapitalize="off"',
+            ),
           kind === "join" ? "Вступить" : "Применить",
         ) +
-        (tg?.isVersionAtLeast?.("6.4") ? button("Сканировать QR", "scan", "secondary", "scan") : "") +
+        (!demo && tg?.isVersionAtLeast?.("6.4")
+          ? button("Сканировать QR", "scan", "secondary", "scan")
+          : "") +
         (kind === "join" ? button("Ищу команду", "find", "secondary", "people") : ""),
     )
   );
+}
+function telegramLink(p) {
+  const username = String(p.telegram_username || "").replace(/^@/, "");
+  return !demo && /^[\w]{4,32}$/.test(username)
+    ? link("Написать в Telegram", "https://t.me/" + username, "secondary")
+    : "";
 }
 async function content(screen) {
   const [name, param] = screen.split(":");
@@ -519,8 +621,19 @@ async function content(screen) {
   switch (name) {
     case "home":
       return home();
+    case "sandbox":
+      return demo ? sandbox() : home();
     case "profile":
       return profile();
+    case "mycard":
+      return (
+        title("Моя визитка") +
+        panel(identity(data.user) + telegramLink(data.user)) +
+        panel(
+          "<p>Так визитку видят в боте. ИСУ, баланс и записи здесь скрыты. На сайте дополнительно могут быть видны ФИО и другие поля профиля.</p>",
+        ) +
+        button("Изменить профиль", "edit")
+      );
     case "edit":
       return edit();
     case "progress":
@@ -565,6 +678,7 @@ async function content(screen) {
       );
     case "rank": {
       const { items } = await request("leaderboard");
+      ranking = items;
       return (
         title("Рейтинг") +
         panel(
@@ -573,8 +687,8 @@ async function content(screen) {
         list(
           items
             .map(
-              (x) =>
-                `<div class="item"><div class="badge">${esc(x.place)}</div><span>${esc(x.nickname)}</span><b>${esc(x.xp)} XP</b></div>`,
+              (x, index) =>
+                `<button class="item ${x.nickname === data.user.nickname ? "me" : ""}" data-do="${x.nickname === data.user.nickname ? "mycard" : "rankUser:" + index}"><div class="badge">${esc(x.place)}</div><span>${esc(x.nickname)}${x.nickname === data.user.nickname ? " · ты" : ""}<small>${esc(x.faculty)}</small></span><b>${esc(x.xp)} XP</b></button>`,
             )
             .join(""),
           "В этом сезоне пока нет результатов.",
@@ -663,15 +777,16 @@ async function content(screen) {
     case "person": {
       const p = selectedPerson;
       if (!p) return panel("Открой визитку заново.");
-      const username = String(p.telegram_username || "").replace(/^@/, "");
+      if (p.id === data.user.id) return content("mycard");
+      if (p.friend === undefined) p.friend = (await request("friends")).items.some((f) => f.id === p.id);
       return (
         title("Визитка") +
         panel(
-          `<h2>${esc(p.nickname)}</h2><p>${esc(p.faculty)}</p>` +
-            (/^[\w]{4,32}$/.test(username)
-              ? link("Написать в Telegram", "https://t.me/" + username, "secondary")
-              : "") +
-            button(p.friend ? "Скрыть связь" : "Добавить знакомство", p.friend ? "hide" : "connect"),
+          identity(p) +
+            telegramLink(p) +
+            (!p.friend && !data.user.onboarding_completed
+              ? button("Заполнить профиль", "edit")
+              : button(p.friend ? "Скрыть связь" : "Добавить знакомство", p.friend ? "hide" : "connect")),
         )
       );
     }
@@ -693,7 +808,7 @@ async function render(next = page, mode = "push") {
 const back = () => render(stack.at(-1) || "home", "back");
 async function refresh() {
   data = await request();
-  await render(page || dataRoute, "replace");
+  await render(page || (dataRoute === "demo" ? "profile" : dataRoute), "replace");
 }
 async function run(fn) {
   if (busy) return;
@@ -707,7 +822,10 @@ async function run(fn) {
         ? "Не удалось обновить данные. Проверь соединение и повтори."
         : error.message;
     if (page) toast(text);
-    else el.innerHTML = panel(`<h2>Мегабаттл</h2><p>${esc(text)}</p>` + button("Повторить", "refresh"));
+    else
+      el.innerHTML = panel(
+        `<h2>Мегабаттл</h2><p>${esc(text)}</p>` + button("Повторить", "refresh") + (demo ? "" : demoButton()),
+      );
   } finally {
     busy = false;
     document.body.removeAttribute("aria-busy");
@@ -731,6 +849,7 @@ async function mutate(action, payload = {}, target = "back") {
   }
 }
 function share(text, link) {
+  if (demo) return toast("В демо приглашения не отправляются.");
   const u = "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(text);
   if (tg?.openTelegramLink) tg.openTelegramLink(u);
   else window.open(u, "_blank", "noopener");
@@ -738,6 +857,28 @@ function share(text, link) {
 const eventId = () => page.split(":")[1];
 async function act(action) {
   const [name, id] = action.split(":");
+  if (name === "tryDemo" || (demo && (name === "persona" || (name === "exitDemo" && !offline)))) {
+    if (name === "persona" && !(await confirmAction("Открыть профиль заново? Демо-изменения сбросятся.")))
+      return;
+    demo = name !== "exitDemo";
+    persona = name === "persona" ? id : "active";
+    preview = data = payment = focusTeam = selectedPerson = undefined;
+    ranking = [];
+    stack = [];
+    page = "";
+    refreshNeeded = false;
+    $("header").innerHTML = $("nav").innerHTML = "";
+    el.innerHTML = panel("Загрузка…");
+    $("aside").hidden = true;
+    data = await request();
+    return render(demo ? "profile" : "home", "reset");
+  }
+  if (name === "rankUser") {
+    const person = ranking[Number(id)];
+    if (!person) throw Error("Обнови рейтинг.");
+    selectedPerson = (await request("lookup", { nickname: person.id || person.nickname })).person;
+    return render("person");
+  }
   if (name === "back") return back();
   if (name === "refresh") return refresh();
   if (name === "graph" && page.startsWith("graph")) return render(action, "replace");
@@ -850,6 +991,7 @@ async function submit(kind, p) {
   }
   if (kind === "payment") {
     const { person } = await request("lookup", { nickname: p.nickname.replace(/^@/, "") });
+    if (person.id === data.user.id) throw Error("Нельзя перевести Балюту себе.");
     const amount = Number(p.amount);
     if (!payment || payment.profileId !== person.id || payment.amount !== amount)
       payment = { profileId: person.id, amount, key: crypto.randomUUID() };

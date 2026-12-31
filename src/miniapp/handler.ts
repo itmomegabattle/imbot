@@ -11,7 +11,7 @@ import {
   changeRegistration,
   code,
   field,
-  listEvents,
+  catalog,
   messageFor,
   profilePatch,
   uuid,
@@ -45,7 +45,13 @@ export function telegramUser(raw: string, token: string, now = Math.floor(Date.n
 }
 
 function card(p: any) {
-  return { id: p.id, nickname: p.nickname, faculty: p.faculty, telegram_username: p.telegram_username };
+  return {
+    id: p.id,
+    nickname: p.nickname,
+    bio: p.bio,
+    faculty: p.faculty,
+    telegram_username: p.telegram_username,
+  };
 }
 function teamView(t: any, profileId: string) {
   if (!t) return null;
@@ -67,16 +73,16 @@ export async function dispatch(id: number, account: Account, input: Record<strin
   const { profile: p } = account;
   switch (input.action ?? "home") {
     case "home": {
-      const [dashboard, events] = await Promise.all([
+      const [dashboard, { events, rank }] = await Promise.all([
         backend.dashboard(id).catch(() => null),
-        listEvents(id),
+        catalog(id),
       ]);
-      const { nickname, full_name, faculty, isu_number, onboarding_completed } = p;
+      const { full_name, isu_number, onboarding_completed } = p;
       return {
+        rank,
         user: {
-          nickname,
+          ...card(p),
           full_name,
-          faculty,
           isu_number,
           onboarding_completed,
           verified: account.identities.some((x) => x.provider === "itmo_id"),
@@ -109,6 +115,8 @@ export async function dispatch(id: number, account: Account, input: Record<strin
     case "leaderboard":
       return {
         items: (await backend.leaderboard(100)).map((r) => ({
+          id: r.profile_id,
+          faculty: r.faculty,
           nickname: r.nickname,
           xp: r.xp,
           place: r.place,

@@ -7,6 +7,8 @@ export interface Account {
     id: string;
     nickname: string;
     full_name?: string;
+    bio?: string | null;
+    telegram_username?: string | null;
     isu_number?: string;
     faculty?: string;
     onboarding_completed: boolean;
@@ -79,6 +81,11 @@ export function profilePatch(input: Record<string, unknown>, account: Account) {
     nickname,
     faculty: input.faculty ? faculty(input.faculty) : null,
   };
+  if (input.bio !== undefined) {
+    if (typeof input.bio !== "string" || input.bio.trim().length > 600)
+      throw new InputError("До 600 символов в описании.");
+    patch.bio = input.bio.trim() || null;
+  }
   if (!account.identities.some((x) => x.provider === "itmo_id")) {
     patch.isu_number = input.isu_number
       ? field(input.isu_number, /^\d{4,12}$/, "В ИСУ должно быть от 4 до 12 цифр.")
@@ -108,15 +115,19 @@ export const labels: Record<string, string> = {
   attended: "Посещение отмечено",
   no_show: "Пропуск",
 };
-export async function listEvents(id: number) {
+export async function catalog(id: number) {
   const [events, game] = await Promise.all([backend.events(), backend.game(id).catch(() => null)]);
   const statuses = new Map(game?.registrations.map((r) => [r.project_events?.id, r.status]));
-  return events.map((e) => ({
+  const items = events.map((e) => ({
     ...e,
     status: statuses.get(e.id) || (game ? "" : "unknown"),
     past: ended(e),
     link: externalLink(e),
   }));
+  return { events: items, rank: game?.rank ?? null };
+}
+export async function listEvents(id: number) {
+  return (await catalog(id)).events;
 }
 
 // Serialize double taps within one process. Cross-replica atomicity remains an API concern.

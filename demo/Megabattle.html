@@ -901,6 +901,109 @@ aside {
   overflow-wrap: anywhere;
   pointer-events: none;
 }
+.identity {
+  gap: 14px;
+}
+.identity > div {
+  min-width: 0;
+}
+.identity h2 {
+  font-size: clamp(16px, 4.7vw, 22px);
+}
+.identity p {
+  font-size: 13px;
+  font-weight: 600;
+}
+.portrait {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  clip-path: var(--step);
+}
+.bio {
+  margin-top: 15px;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.personal {
+  border-top: 1px dashed var(--line);
+  padding-top: 13px;
+  margin-top: 15px;
+  font-size: 15px;
+}
+.personal small {
+  display: block;
+  margin-top: 4px;
+}
+.profile-actions,
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.profile-actions button {
+  padding: 10px 4px;
+  font-size: 14px;
+  gap: 6px;
+}
+.metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 11px 0;
+}
+.metrics button {
+  background: var(--paper);
+  clip-path: var(--corner);
+  padding: 14px 0;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.metrics b {
+  display: block;
+  color: var(--blue);
+  font:
+    22px Druk,
+    sans-serif;
+}
+.metrics small {
+  font-size: clamp(11px, 3vw, 13px);
+}
+.me span {
+  color: var(--blue);
+  font-weight: 800;
+}
+textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 450;
+  line-height: 1.35;
+  color: var(--ink);
+  background: var(--bg);
+  padding: 13px;
+  border: 1px solid var(--line);
+  resize: vertical;
+  margin-top: 6px;
+}
+button.demo {
+  color: #fff;
+  background: #075dee;
+  padding: 10px 8px;
+  border: 0;
+  font-weight: bold;
+  clip-path: var(--corner);
+}
+@media (max-width: 355px) {
+  header .row {
+    gap: 4px;
+  }
+  .profile-actions .icon {
+    display: none;
+  }
+  button.demo {
+    padding: 10px 5px;
+    margin: 0;
+  }
+}
 </style>
 
 </head>
@@ -912,188 +1015,375 @@ aside {
   </div>
   <dialog><form method="dialog"><h2 id="question"></h2><button class="primary" value="yes">Подтвердить</button><button class="secondary" value="no" autofocus>Назад</button></form></dialog>
   <aside role="status" hidden></aside>
-  <script>const demoFaculties=[{"name":"КТУ","short":"Крупный тех-блок про разработку, управление, робототехнику и безопасность.","telegram":"https://t.me/ktuitmo","responsibleContact":"https://t.me/v1nogrape"},{"name":"ТИНТ","short":"Про сильный IT, алгоритмы, данные и прикладные цифровые продукты.","telegram":"https://t.me/tintaktiv","responsibleContact":"https://t.me/wxn0zq"},{"name":"НОЖ","short":"Живые системы, химия, биотех, еда, экология и лабораторная эстетика.","telegram":"https://t.me/nozharaa","responsibleContact":"https://t.me/ryb_OO"},{"name":"ФТМФ","short":"Физика, фотоника, лазеры, свет и инженерия визуального вау.","telegram":"https://t.me/ftmfvibe","responsibleContact":"https://t.me/lLynza"},{"name":"ФТМИ","short":"Менеджмент, бизнес-информатика, инновации, продукты и упаковка проекта.","telegram":"https://t.me/demates","responsibleContact":"https://t.me/kozzliakova"}];
-(() => {
-  const events = ["МегаКвиз", "МегаКвест", "МегаГейм", "Спешл ивент", "Гала-концерт"].map((name, i) => ({
-    id: "event" + i,
-    name,
-    registration_mode: i === 1 ? "internal_team" : i === 4 ? "external_itmo_events" : "internal_individual",
-    starts_at: ["2027-03-11", "2027-03-21", "2027-04-04", "2027-04-22", "2027-05-21"][i] + "T18:00:00+03:00",
-    registration_status: i === 3 ? "soon" : "open",
-    status: "",
-    min_team_size: 2,
-    max_team_size: 6,
-    description: [
-      "Вопросы о музыке, кино и студенческой жизни. Участники собираются в зале за 15 минут до начала.",
-      "Соберите команду и пройдите станции в кампусе.",
-      "Игровой вечер и мини-турниры.",
-      "Условия объявим ближе к событию.",
-      "Выступления пяти мегафакультетов.",
-    ][i],
-    location: "Ломоносова, 9",
-    link: i === 4 ? "https://events.itmo.ru/" : "",
-  }));
-  const db = {
-    user: {
-      nickname: "Алиса",
-      full_name: "Орлова Алиса",
-      faculty: "ТИНТ",
-      onboarding_completed: true,
-      isu_number: "",
-    },
-    season: { title: "Сезон 9 · весна" },
-    level: {
-      xp: 320,
-      level: 3,
-      title: "Завсегдатай",
-      nextLevel: 4,
-      nextMinXp: 450,
-      xpToNext: 130,
-      percent: 35,
-    },
-    achievements: [{ name: "Первый выход", description: "Участие в событии", amount: 1 }],
-    stats: { checkins: 2 },
-    currencies: [{ code: "credits", amount: 240 }],
-    scoreHistory: [],
-    currencyHistory: [{ amount: 240, reason: "Тестовое начисление", created_at: "2027-02-14T11:00:00Z" }],
-    faculties: demoFaculties,
-    events,
-  };
-  let team = null;
+  <script>"use strict";
+// This module has no network or persistent storage. Every persona gets a fresh world.
+window.createDemo = function createDemo(mode = "active") {
+  const active = mode === "active";
+  const guest = mode === "guest";
+  const faculties = [
+    ["КТУ", "Роботы, код и технологии"],
+    ["ТИНТ", "Информатика и программирование"],
+    ["НОЖ", "Науки о жизни"],
+    ["ФТМФ", "Физика и фотоника"],
+    ["ФТМИ", "Технологии и предпринимательство"],
+  ].map(([name, short]) => ({ name, short }));
+  const bios = [
+    "Люблю квизы. В команде отвечаю за кино и музыку.",
+    "Снимаю репортажи с концертов. Хочу попробовать себя на сцене.",
+    "Бегаю по станциям квеста и всегда ношу с собой карту.",
+    "Веду настолки по пятницам. Собираю людей на гейм.",
+    "Делаю декорации для гала-концерта. Умею строить замки из картона.",
+    "Впервые на Мегабаттле. Ищу компанию на следующий квиз.",
+    "Собираю плейлист для танцевального номера.",
+  ];
   const people = [
-      { id: "p1", nickname: "Саша", faculty: "КТУ" },
-      { id: "p3", nickname: "Миша", faculty: "ТИНТ" },
-      { id: "p4", nickname: "Ника", faculty: "НОЖ" },
+    "Саша",
+    "Миша",
+    "Ника",
+    "Паша",
+    "Лера",
+    "Макс",
+    "Аня",
+    "Лев",
+    "Рита",
+    "Ян",
+    "Майя",
+    "Даня",
+    "Оля",
+    "Тимур",
+    "Соня",
+    "Глеб",
+    "Кира",
+    "Боря",
+    "Женя",
+    "Артур",
+    "Ира",
+    "Рома",
+    "Вика",
+    "Федя",
+    "Слава",
+    "Лиза",
+    "Марк",
+    "Варя",
+    "Костя",
+    "Нина",
+  ].map((nickname, i) => ({
+    id: "p" + i,
+    nickname,
+    faculty: faculties[i % 5].name,
+    bio: bios[i % bios.length],
+    xp: i < 6 ? 820 - i * 44 : Math.max(10, 550 - (i - 6) * 23),
+  }));
+  const user = {
+    id: "me",
+    nickname: active ? "Алиса" : guest ? "Луна" : "Стас",
+    full_name: active ? "Орлова Алиса Игоревна" : guest ? "Лебедева Луна" : "",
+    faculty: active ? "ТИНТ" : null,
+    onboarding_completed: active,
+    verified: false,
+    isu_number: active ? "000042" : "",
+    bio: active ? "Монтирую видео для ТИНТ. Ищу знатоков сериалов на весенний квиз." : "",
+  };
+  const known = new Set(active ? people.slice(0, 8).map((x) => x.id) : []);
+  const tags = active ? [{ id: "tag1", label: "Брелок участника", scan_count: 17, is_active: true }] : [];
+  const now = new Date();
+  const day = (offset) => {
+    const d = new Date(now);
+    d.setUTCDate(d.getUTCDate() + offset);
+    d.setUTCHours(15, 0, 0, 0);
+    return d.toISOString();
+  };
+  const names = ["МегаКвиз", "МегаКвест", "МегаГейм", "Спешл ивент", "Гала-концерт"];
+  const events = Array.from({ length: 10 }, (_, i) => {
+    const n = i % 5,
+      past = i < 5;
+    return {
+      id: "event" + (past ? i + 5 : n),
+      name: names[n] + (past ? " · осень" : ""),
+      past,
+      starts_at: day([-146, -126, -102, -84, -67, 0, 8, 17, 29, 44][i]),
+      registration_mode: n === 1 ? "internal_team" : n === 4 ? "external_itmo_events" : "internal_individual",
+      registration_status: past ? "closed" : n === 3 ? "soon" : "open",
+      status: active
+        ? ["attended", "attended", "no_show", "attended", "attended", "registered", "", "waitlist", "", ""][i]
+        : "",
+      location: ["Ломоносова, 9", "Кронверкский, 49", "Биржевая линия, 14", "Новая Голландия", "Актовый зал"][
+        n
+      ],
+      description: [
+        "Шесть туров про музыку, кино и студенческую жизнь. Сбор за 15 минут до начала.",
+        "Пройдите станции в кампусе и найдите шифр финала.",
+        "Турнир с настолками и приставками. Мест пока нет, можно встать в лист ожидания.",
+        "Формат объявят перед стартом регистрации.",
+        "На одной сцене выступят все пять мегафакультетов. В демо билеты не выдаются.",
+      ][n],
+      min_team_size: 2,
+      max_team_size: 6,
+    };
+  });
+  const upcoming = (i) => events[i + 5];
+  const operations = (rows) =>
+    active ? rows.map(([amount, reason, offset]) => ({ amount, reason, created_at: day(offset) })) : [];
+  const scoreHistory = operations([
+    [220, "Гала-концерт", -67],
+    [80, "Спешл ивент", -84],
+    [160, "Квест · все станции", -126],
+    [100, "МегаКвиз", -146],
+  ]);
+  const currencyHistory = operations([
+    [-40, "Перевод · Саша", -3],
+    [100, "Гала-концерт", -67],
+    [60, "Спешл ивент", -84],
+    [80, "МегаКвест", -126],
+    [40, "МегаКвиз", -146],
+  ]);
+  const achievements = active
+    ? [
+        { name: "Первый выход", description: "Дебют на МегаКвизе", amount: 1 },
+        { name: "Без карты", description: "Пройдены все станции квеста", amount: 1 },
+        { name: "На сцене", description: "Выступление на гала-концерте", amount: 1 },
+      ]
+    : [];
+  const redeemed = new Set(),
+    payments = new Set();
+  const sum = (rows) => rows.reduce((s, x) => s + x.amount, 0);
+  const ranking = () =>
+    [...people, { ...user, xp: sum(scoreHistory) }]
+      .sort((a, b) => b.xp - a.xp)
+      .map(({ id, nickname, faculty, xp }, i) => ({ id, nickname, faculty, xp, place: i + 1 }));
+  const crew = (captain, name) => ({
+    name,
+    id: "t",
+    status: "forming",
+    code: captain ? "BATTLE" : undefined,
+    captain,
+    members: [
+      { id: "me", name: user.nickname, captain },
+      ...people.slice(0, 3).map((p, i) => ({ id: p.id, name: p.nickname, captain: !captain && i === 0 })),
     ],
-    tags = [];
-  const redeemed = new Set();
-  window.previewAPI = async (action, p) => {
+  });
+  let team = active ? crew(true, "Синий экран") : null;
+  const assert = (ok, text = "Проверь данные.") => {
+    if (!ok) throw Error(text);
+  };
+  const norm = (s) =>
+    String(s || "")
+      .trim()
+      .toLowerCase();
+  const card = (p) => ({
+    id: p.id,
+    nickname: p.nickname,
+    faculty: p.faculty,
+    bio: p.bio,
+    friend: known.has(p.id),
+  });
+  const getPerson = (s) => people.find((x) => x.id === s || norm(x.nickname) === norm(s));
+  function handle(action, p) {
     const event = events.find((e) => e.id === p.eventId);
+    const code = norm(p.code).toUpperCase();
+    if (["register", "create", "join", "manage", "reward", "checkin", "transfer", "connect"].includes(action))
+      assert(user.onboarding_completed, "Для этого заполни профиль и выбери мегафакультет.");
     switch (action) {
-      case "home":
-        return structuredClone(db);
-      case "profile":
-        Object.assign(db.user, p, { onboarding_completed: Boolean(p.faculty) });
+      case "home": {
+        const xp = sum(scoreHistory),
+          nextMinXp = active ? 700 : 100;
+        return {
+          user,
+          faculties,
+          events,
+          achievements,
+          scoreHistory,
+          currencyHistory,
+          season: { title: "Сезон 9 · весна" },
+          rank: xp ? ranking().find((x) => x.id === "me").place : null,
+          level: {
+            level: active ? 4 : 1,
+            title: active ? "Двигатель актива" : "Новичок",
+            xp,
+            nextLevel: active ? 5 : 2,
+            nextMinXp,
+            xpToNext: nextMinXp - xp,
+            percent: active ? Math.round(((xp - 450) / 250) * 100) : xp,
+          },
+          stats: {
+            friends: known.size,
+            checkins: events.filter((e) => e.status === "attended").length,
+            registrations: events.filter((e) => !e.past && e.status === "registered").length,
+          },
+          currencies: [{ code: "credits", amount: sum(currencyHistory) }],
+        };
+      }
+      case "profile": {
+        const nick = p.nickname.trim();
+        assert(
+          /^[\p{L}\p{N}_. -]{2,40}$/u.test(nick) && !getPerson(nick),
+          "Проверь ник. Возможно, он уже занят.",
+        );
+        assert(
+          /^(?=.{3,120}$)[\p{L}\p{M}’'.-]+(?: +[\p{L}\p{M}’'.-]+)+$/u.test(p.full_name.trim()),
+          "Укажи фамилию и имя.",
+        );
+        assert(!p.isu_number || /^\d{4,12}$/.test(p.isu_number), "Проверь номер ИСУ.");
+        Object.assign(user, {
+          nickname: nick,
+          full_name: p.full_name.trim(),
+          faculty: p.faculty || null,
+          isu_number: p.isu_number || "",
+          bio: p.bio?.trim() || "",
+          onboarding_completed: !!p.faculty,
+        });
+        if (team) team.members.find((m) => m.id === "me").name = nick;
         break;
+      }
+      case "leaderboard":
+        return { items: ranking().filter((r) => r.xp > 0) };
+      case "info":
+        return { items: [] };
       case "community":
         return {
           items: [
             {
               name: "Выезд ТИНТ",
               group: "outings",
-              label: "Весна",
+              when: day(4),
+              location: "Ягодное",
+              description: "Два дня знакомств, мастерских и игр.",
+            },
+            {
+              name: "Киноклуб",
+              group: "partners",
+              when: day(6),
               location: "ИТМО",
-              description: "Демо-анонс выезда актива.",
+              description: "Короткий метр и разбор монтажа.",
             },
           ],
         };
-      case "info":
-        return { items: [] };
       case "register":
-        event.status = "registered";
-        return { message: "Демо · место подтверждено" };
       case "cancel":
-        event.status = "";
-        break;
+        assert(
+          event &&
+            !event.past &&
+            event.registration_mode === "internal_individual" &&
+            event.registration_status === "open",
+        );
+        if (action === "cancel") {
+          assert(["waitlist", "registered"].includes(event.status));
+          event.status = "";
+          break;
+        }
+        assert(!event.status, "Запись уже есть.");
+        event.status = event === upcoming(2) ? "waitlist" : "registered";
+        return { message: event.status === "waitlist" ? "В листе ожидания" : "Место подтверждено" };
       case "team":
-        return { team: event.id === "event1" ? structuredClone(team) : null };
+        return { team: event === upcoming(1) ? team : null };
       case "create":
       case "join":
-        if (team) throw Error("Ты уже в команде.");
-        team = {
-          name: p.name || "Комета",
-          id: "t",
-          status: "forming",
-          code: "BATTLE",
-          captain: action === "create",
-          members: [
-            { name: db.user.nickname, captain: action === "create", id: "me" },
-            { id: "p1", name: "Саша", captain: action !== "create" },
-          ],
-        };
+        assert(!team, "Ты уже в команде. Сначала отмени текущую заявку.");
+        if (action === "join") assert(code === "COMET", "Демо-код приглашения — COMET.");
+        else assert(event === upcoming(1) && p.name.trim().length >= 2);
+        team = crew(action === "create", p.name?.trim() || "Комета");
         break;
-      case "manage":
-        if (p.operation === "rename") team.name = p.name;
-        if (p.operation === "rotate_code") team.code = "CODE" + Math.floor(Math.random() * 10000);
-        if (p.operation === "cancel") {
-          team = null;
-          events[1].status = "";
-        }
-        if (p.operation === "remove_member") team.members = team.members.filter((m) => m.id !== p.profileId);
-        if (p.operation === "transfer_captain") {
-          team.captain = false;
-          team.members.forEach((m) => (m.captain = m.id === p.profileId));
-        }
-        if (p.operation === "complete") {
-          if (team.members.length < 2) throw Error("Нужны минимум два участника.");
-          team.status = events[1].status = "registered";
+      case "manage": {
+        assert(
+          team?.captain && team.id === p.teamId && (team.status === "forming" || p.operation === "cancel"),
+        );
+        const target = team.members.find((m) => m.id === p.profileId && m.id !== "me");
+        switch (p.operation) {
+          case "rename":
+            team.name = p.name;
+            break;
+          case "rotate_code":
+            team.code = "CODE" + Math.floor(1000 + Math.random() * 9000);
+            break;
+          case "cancel":
+            team = null;
+            upcoming(1).status = "";
+            break;
+          case "remove_member":
+            assert(target);
+            team.members = team.members.filter((m) => m !== target);
+            break;
+          case "transfer_captain":
+            assert(target);
+            team.captain = false;
+            delete team.code;
+            team.members.forEach((m) => (m.captain = m === target));
+            break;
+          case "complete":
+            assert(team.members.length >= 2, "Нужны минимум два участника.");
+            team.status = upcoming(1).status = "registered";
+            break;
+          default:
+            throw Error("Действие недоступно.");
         }
         break;
-      case "leaderboard":
-        return {
-          items: ["Саша", "Миша", "Алиса", "Ника"].map((nickname, i) => ({
-            nickname,
-            place: i + 1,
-            xp: 520 - i * 100,
-          })),
-        };
+      }
       case "checkin":
-        if (events[0].status !== "attended") db.stats.checkins++;
-        events[0].status = "attended";
+        assert(code === "QUIZ", "Для отметки на квизе введи QUIZ.");
+        assert(upcoming(0).status === "registered", "Нужна действующая запись на квиз.");
+        upcoming(0).status = "attended";
         break;
       case "reward":
-        if (redeemed.has(p.code)) throw Error("Этот демо-код уже использован.");
-        redeemed.add(p.code);
-        db.currencies[0].amount += 10;
-        db.currencyHistory.unshift({ amount: 10, reason: "Демо-код", created_at: new Date().toISOString() });
+        assert(code === "BONUS", "Попробуй код BONUS.");
+        assert(!redeemed.has(code), "Код уже использован.");
+        redeemed.add(code);
+        currencyHistory.unshift({ amount: 10, reason: "Наградной код", created_at: now.toISOString() });
         break;
-      case "lookup":
-      case "tag":
-        return {
-          person: people.find((x) => x.id === p.nickname) || {
-            id: "p2",
-            nickname: p.nickname || "Паша",
-            faculty: "НОЖ",
-          },
-        };
       case "friends":
-        return { items: people };
+        return { items: people.filter((x) => known.has(x.id)).map(card) };
+      case "lookup":
+      case "tag": {
+        const person =
+          action === "tag"
+            ? code === "MIRA"
+              ? people[10]
+              : null
+            : norm(p.nickname) === norm(user.nickname)
+              ? user
+              : getPerson(p.nickname);
+        assert(person, "Нет такой визитки. Загляни в рейтинг.");
+        return { person: card(person) };
+      }
       case "connect":
-        if (!people.some((x) => x.id === p.profileId))
-          people.push({ id: p.profileId, nickname: "Паша", faculty: "НОЖ" });
+        assert(people.some((x) => x.id === p.profileId));
+        known.add(p.profileId);
         break;
       case "hide":
-        people.splice(
-          people.findIndex((x) => x.id === p.profileId),
-          1,
-        );
+        known.delete(p.profileId);
         break;
       case "tags":
         return { items: tags };
       case "claim":
-        tags.push({ id: p.code, is_active: true, label: "Моя метка", scan_count: 0 });
+        assert(code === "NFC42" && !tags.some((x) => x.id === code), "Проверь код и привязанные метки.");
+        tags.push({ id: code, is_active: true, label: "Новая метка", scan_count: 0 });
         break;
       case "unclaim":
+        assert(tags.some((x) => x.id === p.tagId));
         tags.splice(
           tags.findIndex((x) => x.id === p.tagId),
           1,
         );
         break;
-      case "transfer":
-        if (db.currencies[0].amount < p.amount) throw Error("Недостаточно Балюты.");
-        db.currencies[0].amount -= p.amount;
-        db.currencyHistory.unshift({
+      case "transfer": {
+        const person = people.find((x) => x.id === p.profileId);
+        assert(person && p.key && Number.isSafeInteger(p.amount) && p.amount >= 10);
+        if (payments.has(p.key)) break;
+        assert(sum(currencyHistory) >= p.amount, "Не хватает Балюты.");
+        payments.add(p.key);
+        currencyHistory.unshift({
           amount: -p.amount,
-          reason: "Демо-перевод",
+          reason: "Перевод · " + person.nickname,
           created_at: new Date().toISOString(),
         });
         break;
+      }
       default:
-        throw Error("Нет такого действия.");
+        throw Error("Действие недоступно в демо.");
     }
-    return { message: "Готово · только в демо" };
-  };
-})();
+    return { message: "Сохранено в демо" };
+  }
+  return async (action = "home", p = {}) => structuredClone(handle(action, p));
+};
 
 </script><script>
 "use strict";
@@ -1211,13 +1501,24 @@ let page = "",
   theme = "dark",
   busy = false,
   timer,
+  ranking = [],
   selectedPerson,
   payment,
   focusTeam,
   refreshNeeded = false;
-const demo = location.protocol === "file:" && typeof window.previewAPI === "function";
+const offline = location.protocol === "file:" && typeof window.createDemo === "function";
+let demo = offline || dataRoute === "demo";
+let persona = "active",
+  preview;
+const demoButton = () => button("Демо-профиль", "tryDemo", "secondary", "people");
 async function request(action = "home", payload = {}) {
-  if (demo) return window.previewAPI(action, payload);
+  if (demo) {
+    if (!preview) {
+      if (!window.createDemo) await import("/miniapp/demo.js");
+      preview = window.createDemo(persona);
+    }
+    return preview(action, payload);
+  }
   if (!tg?.initData) throw Error("Открой Мегабаттл из меню бота в Telegram.");
   const res = await fetch("/api/miniapp/session", {
     method: "POST",
@@ -1255,7 +1556,7 @@ function chrome() {
   const logo = `<button data-do="home" class="brand" aria-label="ITMO Megabattle"><span>ITMO</span><span>MEGA</span><span>BATTLE</span></button>`;
   $("header").innerHTML =
     `<div class="row">${stack.length ? `<button class="round" data-do="back" aria-label="Назад">${icon("back")}</button>` : ""}${logo}</div>
-    <div class="row">${demo ? '<span class="demo">Демо</span>' : ""}<button class="round" data-do="theme" aria-label="Сменить тему">${icon(dark ? "sun" : "moon")}</button><button class="avatar" data-do="profile" aria-label="Мой профиль">${esc((data.user.nickname || "М")[0].toUpperCase())}</button></div>`;
+    <div class="row">${demo ? '<button class="demo" data-do="sandbox">Демо</button>' : ""}<button class="round" data-do="theme" aria-label="Сменить тему">${icon(dark ? "sun" : "moon")}</button><button class="avatar" data-do="profile" aria-label="Мой профиль">${esc((data.user.nickname || "М")[0].toUpperCase())}</button></div>`;
   const tab = ["mine", "past"].includes(page) || page.startsWith("event:") ? "events" : stack[0] || page;
   $("nav").innerHTML = [
     ["home", "Главная", "home"],
@@ -1328,7 +1629,8 @@ function home() {
         row("Гид по проекту", "Два раунда и пять событий", "guide", "book") +
         row("Люди", "Мой актив и знакомства", "friends", "people") +
         row("Ещё в ИТМО", "Выезды и другие проекты", "community", "date"),
-    )
+    ) +
+    (demo ? button("Настройки демо", "sandbox", "white") : demoButton())
   );
 }
 function calendar(tab, teams = []) {
@@ -1375,7 +1677,7 @@ function edit() {
   return (
     title("Твои данные") +
     panel(
-      `<p>ФИО, ник и мегафакультет могут быть видны в публичной визитке. ИСУ нужен для связи с учётной записью ИТМО.</p>` +
+      `<p>${demo ? "Для теста используй вымышленные данные." : "На сайте могут быть видны ФИО, ник, Telegram и мегафакультет. ИСУ не отображается в визитке."}</p>` +
         form(
           "profile",
           input(
@@ -1385,6 +1687,7 @@ function edit() {
             'required maxlength="120" autocomplete="name"',
           ) +
             input("nickname", "Ник в Мегабаттле", p.nickname, "required minlength=2 maxlength=40") +
+            `<label>О себе · видно в визитке<textarea name="bio" maxlength="600" rows="3" placeholder="Что тебе интересно в активе?">${esc(p.bio)}</textarea></label>` +
             input(
               "isu_number",
               "ИСУ, если есть",
@@ -1394,7 +1697,9 @@ function edit() {
             `<label>Мегафакультет<select name="faculty"><option value="">Гость или пока не знаю</option>${data.faculties.map((f) => `<option ${f.name === p.faculty ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label><small>Выпускникам и гостям доступны афиша и внешняя регистрация. Для записи внутри бота выбери свой мегафакультет.</small>`,
           "Сохранить",
         ) +
-        link("Найти факультет по программе", "https://megabattle.site/#/faculties", "secondary"),
+        (demo
+          ? ""
+          : link("Найти факультет по программе", "https://megabattle.site/#/faculties", "secondary")),
     )
   );
 }
@@ -1417,7 +1722,7 @@ function guide(extra = []) {
         .map(([t, s]) => `<details><summary>${esc(t)}</summary><p>${esc(s)}</p></details>`)
         .join(""),
     ) +
-    link("Канал Мегабаттла", "https://t.me/itmomegabattle", "white")
+    (demo ? "" : link("Канал Мегабаттла", "https://t.me/itmomegabattle", "white"))
   );
 }
 function faculties() {
@@ -1429,8 +1734,10 @@ function faculties() {
       .map((f) =>
         panel(
           `<h2>${esc(f.name)}</h2><p>${esc(f.short)}</p>` +
-            link("Написать ответственному", f.responsibleContact) +
-            link("Канал актива", f.telegram, "secondary"),
+            (demo
+              ? "<small>Контакты доступны в основном профиле.</small>"
+              : link("Написать ответственному", f.responsibleContact) +
+                link("Канал актива", f.telegram, "secondary")),
         ),
       )
       .join("")
@@ -1513,23 +1820,98 @@ async function eventView(e) {
     team
   );
 }
+function portrait(p) {
+  const key = Array.from(String(p.nickname || "М")).reduce((n, c) => (n * 31 + c.codePointAt(0)) >>> 0, 3);
+  const hats = [
+    "M3 5V3H5V2H11V3H13V5H15V6H3Z",
+    "M2 7V4H3V3H5V2H8V3H10V2H12V4H14V7H12V5H9V6H5V7Z",
+    "M2 6V2H4V3H5V4H11V3H12V2H14V6Z",
+  ];
+  return `<svg class="portrait" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">
+  <path fill="${key % 2 ? "#005fff" : "#19386f"}" d="M0 0H16V16H0Z"/><path fill="#030716" d="M2 16V14H4V13H6V12H4V10H3V5H4V4H12V5H13V10H12V12H10V13H12V14H14V16Z"/>
+  <path fill="white" d="M4 5H12V10H11V11H5V10H4ZM6 13H10V14H9V15H7V14H6Z"/>
+  <path fill="#03112e" d="${key % 3 === 0 ? "M3 7H13V8H12V9H9V8H7V9H4V8H3Z" : "M5 7H6V9H5ZM10 7H11V9H10ZM7 9H9V10H7Z"}"/>
+  <path fill="${key % 2 ? "#90cdff" : "#2685ff"}" d="${hats[key % 3]}"/><path fill="white" d="M6 3H8V4H6Z"/></svg>`;
+}
+function identity(p, privateView = false) {
+  return (
+    `<div class="identity">${portrait(p)}<div><h2>${esc(p.nickname)}</h2><p>${esc(p.faculty || "Гость")}${privateView && data.season?.title ? " · " + esc(data.season.title) : ""}</p></div></div>` +
+    (p.bio ? `<p class="bio">${esc(p.bio)}</p>` : "")
+  );
+}
+function stats() {
+  const metrics = [
+    ["rank", data.rank, "В рейтинге"],
+    ["mine", data.stats?.checkins, "Посещения"],
+    ["friends", data.stats?.friends, "Знакомства"],
+  ];
+  return `<div class="metrics">${metrics.map(([route, value, label]) => `<button data-do="${route}"><b>${esc(value ?? "—")}</b><small>${label}</small></button>`).join("")}</div>`;
+}
+function sandbox() {
+  return (
+    title("Демо-режим") +
+    panel(
+      "<h3>Три профиля</h3><p>Участники и события вымышлены. При смене профиля или закрытии приложения тестовые изменения сбросятся.</p>",
+    ) +
+    list(
+      [
+        ["active", "Капитан", "Команда, награды и лист ожидания"],
+        ["new", "Новичок", "Первая запись с пустым профилем"],
+        ["guest", "Гость", "Без ИСУ и мегафакультета"],
+      ]
+        .map(([key, title, desc]) =>
+          row(title + (key === persona ? " · сейчас" : ""), desc, "persona:" + key, "user"),
+        )
+        .join(""),
+    ) +
+    heading("Проверить коды") +
+    list(
+      [
+        ["QUIZ", "Посещение квиза", "checkin"],
+        ["BONUS", "Награда · 10 Балюты", "reward"],
+        ["COMET", "Вступить без своей команды", "join"],
+        ["MIRA", "Визитка Майи", "tag"],
+        ["NFC42", "Привязать NFC", "claim"],
+      ]
+        .map(([code, desc, target]) => row(code, desc, target + ":" + code, "scan"))
+        .join(""),
+    ) +
+    button("Сбросить демо", "persona:" + persona, "white", "reload") +
+    (offline || !tg?.initData ? "" : button("Выйти из демо", "exitDemo", "primary"))
+  );
+}
 function profile() {
   const p = data.user;
   return (
     title("Профиль") +
     panel(
-      `<div class="between"><h2>${esc(p.nickname)}</h2><span class="tag">${esc(p.faculty || "Гость")}</span></div><p>${esc(p.full_name)}</p><p>${esc(data.season?.title)}${p.verified ? " · ITMO.ID привязан" : ""}</p>` +
-        button("Изменить профиль", "edit", "secondary", "edit"),
+      identity(p, true) +
+        `<div class="personal"><b>${esc(p.full_name || "Заполни ФИО")}</b><small>${p.verified ? "ITMO.ID привязан" : "Вход через Telegram"} · ${p.isu_number ? "ИСУ •••" + esc(String(p.isu_number).slice(-2)) : "Нет ИСУ"}</small></div>` +
+        `<div class="profile-actions">${button("Изменить", "edit", "secondary", "edit")}${button("Визитка", "mycard", "secondary", "user")}</div>`,
     ) +
+    stats() +
+    (demo ? button("Сменить демо-профиль", "sandbox", "secondary", "people") : "") +
     list(
-      row("Мои записи", "Команды и посещения", "mine", "ticket") +
+      row(
+        "Мои записи",
+        upcoming().some((e) => e.status === "unknown")
+          ? "Статус записей недоступен"
+          : "Подтверждено · " +
+              upcoming().filter((e) => e.status === "registered").length +
+              "   /   В ожидании · " +
+              upcoming().filter((e) => e.status === "waitlist").length,
+        "mine",
+        "ticket",
+      ) +
+        row("Достижения", "Награды и прогресс уровня", "progress", "star") +
         row("Знакомства", "Люди и контакты", "friends", "people") +
         row("NFC-метки", "Визитки участников", "tags", "scan") +
         row("Мой актив", "Контакты мегафакультетов", "faculties", "book"),
     ) +
     tiles() +
     button("Гид для новичка", "guide", "white") +
-    button("Обновить данные", "refresh", "white", "reload")
+    button("Обновить данные", "refresh", "white", "reload") +
+    (demo ? (offline || !tg?.initData ? "" : button("Выйти из демо", "exitDemo", "white")) : demoButton())
   );
 }
 function wallet() {
@@ -1543,7 +1925,7 @@ function wallet() {
     panel(
       form(
         "payment",
-        input("nickname", "Ник получателя") +
+        input("nickname", "Ник получателя", "", demo ? 'required placeholder="Например, Саша"' : "required") +
           input("amount", "Сумма от 10", "", "required type=number min=10 step=1"),
         "Проверить перевод",
       ),
@@ -1588,6 +1970,7 @@ const codeTitles = {
   tag: "Открыть визитку",
 };
 function codeView(kind, value) {
+  const sample = { checkin: "QUIZ", reward: "BONUS", join: "COMET", tag: "MIRA", claim: "NFC42" }[kind];
   return (
     title(codeTitles[kind]) +
     panel(
@@ -1598,18 +1981,27 @@ function codeView(kind, value) {
           : "") +
         form(
           kind,
-          input(
-            "code",
-            kind === "claim" || kind === "tag" ? "Код или ссылка с метки" : "Код",
-            value,
-            'required minlength="3" maxlength="250" autocapitalize="off"',
-          ),
+          (demo ? `<p>Демо-код · ${sample}</p>` : "") +
+            input(
+              "code",
+              kind === "claim" || kind === "tag" ? "Код или ссылка с метки" : "Код",
+              value,
+              'required minlength="3" maxlength="250" autocapitalize="off"',
+            ),
           kind === "join" ? "Вступить" : "Применить",
         ) +
-        (tg?.isVersionAtLeast?.("6.4") ? button("Сканировать QR", "scan", "secondary", "scan") : "") +
+        (!demo && tg?.isVersionAtLeast?.("6.4")
+          ? button("Сканировать QR", "scan", "secondary", "scan")
+          : "") +
         (kind === "join" ? button("Ищу команду", "find", "secondary", "people") : ""),
     )
   );
+}
+function telegramLink(p) {
+  const username = String(p.telegram_username || "").replace(/^@/, "");
+  return !demo && /^[\w]{4,32}$/.test(username)
+    ? link("Написать в Telegram", "https://t.me/" + username, "secondary")
+    : "";
 }
 async function content(screen) {
   const [name, param] = screen.split(":");
@@ -1617,8 +2009,19 @@ async function content(screen) {
   switch (name) {
     case "home":
       return home();
+    case "sandbox":
+      return demo ? sandbox() : home();
     case "profile":
       return profile();
+    case "mycard":
+      return (
+        title("Моя визитка") +
+        panel(identity(data.user) + telegramLink(data.user)) +
+        panel(
+          "<p>Так визитку видят в боте. ИСУ, баланс и записи здесь скрыты. На сайте дополнительно могут быть видны ФИО и другие поля профиля.</p>",
+        ) +
+        button("Изменить профиль", "edit")
+      );
     case "edit":
       return edit();
     case "progress":
@@ -1663,6 +2066,7 @@ async function content(screen) {
       );
     case "rank": {
       const { items } = await request("leaderboard");
+      ranking = items;
       return (
         title("Рейтинг") +
         panel(
@@ -1671,8 +2075,8 @@ async function content(screen) {
         list(
           items
             .map(
-              (x) =>
-                `<div class="item"><div class="badge">${esc(x.place)}</div><span>${esc(x.nickname)}</span><b>${esc(x.xp)} XP</b></div>`,
+              (x, index) =>
+                `<button class="item ${x.nickname === data.user.nickname ? "me" : ""}" data-do="${x.nickname === data.user.nickname ? "mycard" : "rankUser:" + index}"><div class="badge">${esc(x.place)}</div><span>${esc(x.nickname)}${x.nickname === data.user.nickname ? " · ты" : ""}<small>${esc(x.faculty)}</small></span><b>${esc(x.xp)} XP</b></button>`,
             )
             .join(""),
           "В этом сезоне пока нет результатов.",
@@ -1761,15 +2165,16 @@ async function content(screen) {
     case "person": {
       const p = selectedPerson;
       if (!p) return panel("Открой визитку заново.");
-      const username = String(p.telegram_username || "").replace(/^@/, "");
+      if (p.id === data.user.id) return content("mycard");
+      if (p.friend === undefined) p.friend = (await request("friends")).items.some((f) => f.id === p.id);
       return (
         title("Визитка") +
         panel(
-          `<h2>${esc(p.nickname)}</h2><p>${esc(p.faculty)}</p>` +
-            (/^[\w]{4,32}$/.test(username)
-              ? link("Написать в Telegram", "https://t.me/" + username, "secondary")
-              : "") +
-            button(p.friend ? "Скрыть связь" : "Добавить знакомство", p.friend ? "hide" : "connect"),
+          identity(p) +
+            telegramLink(p) +
+            (!p.friend && !data.user.onboarding_completed
+              ? button("Заполнить профиль", "edit")
+              : button(p.friend ? "Скрыть связь" : "Добавить знакомство", p.friend ? "hide" : "connect")),
         )
       );
     }
@@ -1791,7 +2196,7 @@ async function render(next = page, mode = "push") {
 const back = () => render(stack.at(-1) || "home", "back");
 async function refresh() {
   data = await request();
-  await render(page || dataRoute, "replace");
+  await render(page || (dataRoute === "demo" ? "profile" : dataRoute), "replace");
 }
 async function run(fn) {
   if (busy) return;
@@ -1805,7 +2210,10 @@ async function run(fn) {
         ? "Не удалось обновить данные. Проверь соединение и повтори."
         : error.message;
     if (page) toast(text);
-    else el.innerHTML = panel(`<h2>Мегабаттл</h2><p>${esc(text)}</p>` + button("Повторить", "refresh"));
+    else
+      el.innerHTML = panel(
+        `<h2>Мегабаттл</h2><p>${esc(text)}</p>` + button("Повторить", "refresh") + (demo ? "" : demoButton()),
+      );
   } finally {
     busy = false;
     document.body.removeAttribute("aria-busy");
@@ -1829,6 +2237,7 @@ async function mutate(action, payload = {}, target = "back") {
   }
 }
 function share(text, link) {
+  if (demo) return toast("В демо приглашения не отправляются.");
   const u = "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(text);
   if (tg?.openTelegramLink) tg.openTelegramLink(u);
   else window.open(u, "_blank", "noopener");
@@ -1836,6 +2245,28 @@ function share(text, link) {
 const eventId = () => page.split(":")[1];
 async function act(action) {
   const [name, id] = action.split(":");
+  if (name === "tryDemo" || (demo && (name === "persona" || (name === "exitDemo" && !offline)))) {
+    if (name === "persona" && !(await confirmAction("Открыть профиль заново? Демо-изменения сбросятся.")))
+      return;
+    demo = name !== "exitDemo";
+    persona = name === "persona" ? id : "active";
+    preview = data = payment = focusTeam = selectedPerson = undefined;
+    ranking = [];
+    stack = [];
+    page = "";
+    refreshNeeded = false;
+    $("header").innerHTML = $("nav").innerHTML = "";
+    el.innerHTML = panel("Загрузка…");
+    $("aside").hidden = true;
+    data = await request();
+    return render(demo ? "profile" : "home", "reset");
+  }
+  if (name === "rankUser") {
+    const person = ranking[Number(id)];
+    if (!person) throw Error("Обнови рейтинг.");
+    selectedPerson = (await request("lookup", { nickname: person.id || person.nickname })).person;
+    return render("person");
+  }
   if (name === "back") return back();
   if (name === "refresh") return refresh();
   if (name === "graph" && page.startsWith("graph")) return render(action, "replace");
@@ -1948,6 +2379,7 @@ async function submit(kind, p) {
   }
   if (kind === "payment") {
     const { person } = await request("lookup", { nickname: p.nickname.replace(/^@/, "") });
+    if (person.id === data.user.id) throw Error("Нельзя перевести Балюту себе.");
     const amount = Number(p.amount);
     if (!payment || payment.profileId !== person.id || payment.amount !== amount)
       payment = { profileId: person.id, amount, key: crypto.randomUUID() };

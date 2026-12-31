@@ -336,3 +336,32 @@ test("production hook sync cannot redirect delivery or discard updates", async (
     ],
   ]);
 });
+
+test("Telegram demo link and command have no live account side effects", async (t) => {
+  const send = chat(t);
+  for (const text of ["/demo", "/start demo"]) {
+    const reply = (await send(text)).at(-1);
+    assert.equal(
+      new URL(reply.reply_markup.inline_keyboard[0][0].web_app.url).searchParams.get("screen"),
+      "demo",
+    );
+  }
+  assert.equal(backend.account.mock.callCount(), 0);
+});
+test("public bot card strips private fields, description can be changed or cleared", async (t) => {
+  const profile = {
+    id: uuid,
+    nickname: "Алиса",
+    faculty: "ТИНТ",
+    bio: "Тест",
+    isu_number: "000042",
+    full_name: "Орлова Алиса",
+    telegram_username: "ali",
+    balance: 240,
+  };
+  t.mock.method(backend, "publicProfile", async () => profile);
+  const { person } = await dispatch(42, account, { action: "lookup", nickname: "Алиса" });
+  assert.deepEqual(Object.keys(person).sort(), ["bio", "faculty", "id", "nickname", "telegram_username"]);
+  assert.equal(profilePatch({ ...profile, bio: "  " }, account).bio, null);
+  assert.throws(() => profilePatch({ ...profile, bio: "A".repeat(601) }, account), InputError);
+});

@@ -1,6 +1,7 @@
 import { config } from "../config";
-import { Bot, GrammyError, HttpError } from "grammy";
+import { Bot, GrammyError, HttpError, InlineKeyboard } from "grammy";
 
+import { appButton } from "./utils/menu";
 import { SigmaContext } from "./context";
 import { accessControl } from "./middleware/accessControl";
 import { registerStartCommands } from "./commands/start";
@@ -32,6 +33,18 @@ export function createBot(): Bot<SigmaContext> {
     }
   });
 
+  // A demo launch needs no participant identity or backend write.
+  bot.command(["demo", "start"], async (ctx, next) => {
+    if (
+      ctx.chat.type !== "private" ||
+      !config.miniAppUrl.startsWith("https://") ||
+      (ctx.message?.text?.split("@")[0] !== "/demo" && ctx.match !== "demo")
+    )
+      return next();
+    await ctx.reply("Демо · 30 участников и два раунда. Данные вымышлены, действия остаются внутри демо.", {
+      reply_markup: appButton(new InlineKeyboard(), "Открыть демо-профиль", "demo"),
+    });
+  });
   bot.use(accessControl);
 
   registerStartCommands(bot);
