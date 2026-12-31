@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build && node dist/src/scripts/setWebhook.js --production",
   "rewrites": [
     { "source": "/api/webhook", "destination": "/api/webhook" },
     { "source": "/api/miniapp/session", "destination": "/api/miniapp-session" },

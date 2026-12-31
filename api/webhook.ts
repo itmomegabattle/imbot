@@ -10,6 +10,7 @@ const bot = createBot();
 const handle = webhookCallback(bot, "callback", { timeoutMilliseconds: 9_000 });
 
 export default async function webhook(request: IncomingMessage, response: ServerResponse) {
+  response.setHeader("Cache-Control", "no-store");
   if (request.method !== "POST") {
     response.statusCode = 405;
     return response.end("Method Not Allowed");

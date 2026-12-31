@@ -227,6 +227,7 @@ const { config } = require("../dist/src/config");
 function mockResponse() {
   return {
     statusCode: 200,
+    setHeader() {},
     writeHead(status) {
       this.statusCode = status;
       this.headersSent = true;
@@ -308,4 +309,30 @@ test("webhook requires secret and handles parsed and streamed Telegram updates",
     assert.deepEqual(processUpdate.mock.calls.at(-1).arguments[0], update);
   }
   assert.equal(processUpdate.mock.callCount(), 2);
+});
+
+test("production hook sync cannot redirect delivery or discard updates", async () => {
+  const { syncWebhook } = require("../dist/src/scripts/setWebhook");
+  const requests = [];
+  const api = {
+    getWebhookInfo: async () => ({ url: "https://bot.example.org/api/webhook" }),
+    setWebhook: async (...args) => {
+      requests.push(args);
+      return true;
+    },
+  };
+  await assert.rejects(syncWebhook(api, "https://preview.example.org", "test", true));
+  await assert.rejects(syncWebhook(api, "https://bot.example.org", "", true));
+  assert.equal(requests.length, 0);
+  await syncWebhook(api, "https://bot.example.org", "test", true);
+  assert.deepEqual(requests, [
+    [
+      "https://bot.example.org/api/webhook",
+      {
+        secret_token: "test",
+        allowed_updates: ["message", "callback_query"],
+        drop_pending_updates: false,
+      },
+    ],
+  ]);
 });

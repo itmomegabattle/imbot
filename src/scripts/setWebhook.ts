@@ -1,12 +1,41 @@
-import { config } from "../config";
+import { Api } from "grammy";
+
+export async function syncWebhook(
+  api: Pick<Api, "getWebhookInfo" | "setWebhook">,
+  base: string,
+  secret: string,
+  production: boolean,
+) {
+  const url = new URL(base);
+  if (url.protocol !== "https:" || url.origin !== base) throw new Error("Expected an HTTPS origin");
+  if (!/^[a-zA-Z0-9_-]{1,256}$/.test(secret)) throw new Error("Invalid webhook secret");
+  const target = url.origin + "/api/webhook";
+  // A production build can sync the secret, but never redirect a bot to another host.
+  if (production && (await api.getWebhookInfo()).url !== target) {
+    throw new Error("Existing webhook URL differs. Configure the target explicitly.");
+  }
+  await api.setWebhook(target, {
+    secret_token: secret,
+    allowed_updates: ["message", "callback_query"],
+    drop_pending_updates: false,
+  });
+  if ((await api.getWebhookInfo()).url !== target) throw new Error("Webhook URL was not confirmed");
+}
 
 async function main() {
-  if (!config.webhookBaseUrl.startsWith("https://")) throw new Error("WEBHOOK_BASE_URL must be HTTPS");
-  if (!config.webhookSecret) throw new Error("WEBHOOK_SECRET is required");
-  const response = await fetch(`https://api.telegram.org/bot${config.botToken}/setWebhook`, {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ url: `${config.webhookBaseUrl}/api/webhook`, secret_token: config.webhookSecret, allowed_updates: ["message", "callback_query"] }),
-  });
-  const result = await response.json(); if (!response.ok) throw new Error(JSON.stringify(result)); console.log(result);
+  const production = process.argv.includes("--production");
+  if (production && process.env.VERCEL_ENV !== "production") return;
+  const { config } = await import("../config");
+  const base = config.webhookBaseUrl || config.miniAppUrl;
+  await syncWebhook(new Api(config.botToken), base, config.webhookSecret, production);
+  console.log("Telegram webhook confirmed");
 }
-void main();
+
+if (require.main === module) {
+  main().catch(() => {
+    console.error(
+      "Could not sync Telegram webhook. Check bot credentials, production URL and webhook secret.",
+    );
+    process.exitCode = 1;
+  });
+}

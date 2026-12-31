@@ -47,7 +47,7 @@ npm run demo
 
 **Long polling.** С запущенным API выполни `npm run dev` либо `npm run build` и `npm start`. Процесс поднимает Mini App и настраивает кнопку меню Telegram. Без HTTPS-адреса остаётся меню команд. Проверка сервера доступна по `GET /health`.
 
-**Vercel.** Используются `api/webhook.ts`, `api/miniapp-session.ts` и `public/miniapp`. Заполни переменные окружения на сервере. После публикации настрой кнопку Mini App в BotFather. Для регистрации [вебхука Telegram](https://core.telegram.org/bots/api#setwebhook) выполни `npm run build` и `npm run webhook:set` с теми же параметрами окружения. Для одного бота используй один режим получения обновлений.
+**Vercel.** Используются `api/webhook.ts`, `api/miniapp-session.ts` и `public/miniapp`. Заполни переменные окружения на сервере. После публикации настрой кнопку Mini App в BotFather. При сборке production скрипт синхронизирует секрет с Telegram только для уже зарегистрированного адреса. Очередь сообщений сохраняется. В preview этот шаг пропускается. Для первичной регистрации или смены адреса [вебхука Telegram](https://core.telegram.org/bots/api#setwebhook) выполни `npm run build` и `npm run webhook:set` с теми же параметрами окружения. Для одного бота используй один режим получения обновлений.
 
 Сервер проверяет подпись [Telegram Mini Apps](https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app) и принимает `initData` в течение часа. Владелец сессии определяется по подписанным данным Telegram. При истечении сессии закрой и заново открой приложение из чата.
 
